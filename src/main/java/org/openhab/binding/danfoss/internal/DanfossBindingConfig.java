@@ -3,9 +3,8 @@ package org.openhab.binding.danfoss.internal;
 import java.io.IOException;
 import java.util.Dictionary;
 import java.util.Hashtable;
+import java.util.HexFormat;
 import java.util.Map;
-
-import javax.xml.bind.DatatypeConverter;
 
 import org.eclipse.jdt.annotation.NonNull;
 import org.openhab.core.config.core.Configuration;
@@ -35,7 +34,7 @@ public class DanfossBindingConfig {
 
         if (newKey == null || newKey.isEmpty()) {
             newPrivkey = SDG.createPrivateKey();
-            newKey = DatatypeConverter.printHexBinary(newPrivkey);
+            newKey = HexFormat.of().withUpperCase().formatHex(newPrivkey);
 
             logger.debug("Created new private key: {}", newKey);
         } else if (newKey.equals(privateKey)) {
@@ -55,7 +54,7 @@ public class DanfossBindingConfig {
         }
 
         privateKey = newKey;
-        publicKey = DatatypeConverter.printHexBinary(SDG.calcPublicKey(newPrivkey));
+        publicKey = HexFormat.of().withUpperCase().formatHex(SDG.calcPublicKey(newPrivkey));
         userName = newConfig.userName;
 
         GridConnectionKeeper.UpdatePrivateKey(newKey);

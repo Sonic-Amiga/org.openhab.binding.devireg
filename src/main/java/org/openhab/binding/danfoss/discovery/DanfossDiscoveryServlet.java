@@ -4,38 +4,28 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLConnection;
 
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.eclipse.jdt.annotation.Nullable;
 import org.openhab.binding.danfoss.internal.DanfossBindingConstants;
-import org.osgi.service.http.HttpService;
-import org.osgi.service.http.NamespaceException;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.servlet.whiteboard.HttpWhiteboardConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@Component(immediate = true, service = Servlet.class, property = {
+        HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_PATTERN + "=/" + DanfossBindingConstants.BINDING_ID + "/*",
+        HttpWhiteboardConstants.HTTP_WHITEBOARD_SERVLET_NAME + "=" + DanfossBindingConstants.BINDING_ID
+                + "-discovery" })
 public class DanfossDiscoveryServlet extends HttpServlet {
 
     private static final long serialVersionUID = 4277870755120852304L;
     private final Logger logger = LoggerFactory.getLogger(DanfossDiscoveryServlet.class);
     private static final String RESOURCE_URL = "/" + DanfossBindingConstants.BINDING_ID;
-
-    private HttpService httpService;
-
-    public DanfossDiscoveryServlet(HttpService svc) {
-        httpService = svc;
-        try {
-            httpService.registerServlet(RESOURCE_URL, this, null, httpService.createDefaultHttpContext());
-        } catch (NamespaceException | ServletException e) {
-            logger.error("Register servlet fails", e);
-        }
-    }
-
-    public void dispose() {
-        httpService.unregister(RESOURCE_URL);
-    }
 
     @Override
     protected void doGet(@Nullable HttpServletRequest req, @Nullable HttpServletResponse resp)

@@ -22,7 +22,6 @@ import java.util.stream.Stream;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
-import org.openhab.binding.danfoss.discovery.DanfossDiscoveryServlet;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.Thing;
 import org.openhab.core.thing.ThingTypeUID;
@@ -36,9 +35,6 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
-import org.osgi.service.http.HttpService;
 
 /**
  * The {@link DanfossHandlerFactory} is responsible for creating things and thing
@@ -57,12 +53,6 @@ public class DanfossHandlerFactory extends BaseThingHandlerFactory {
     @NonNullByDefault({})
     ConfigurationAdmin configurationAdmin;
 
-    @Nullable
-    private HttpService httpService;
-
-    @Nullable
-    private DanfossDiscoveryServlet servlet;
-
     @Override
     public boolean supportsThingType(ThingTypeUID thingTypeUID) {
         return SUPPORTED_THING_TYPES_UIDS.contains(thingTypeUID);
@@ -73,18 +63,11 @@ public class DanfossHandlerFactory extends BaseThingHandlerFactory {
     protected void activate(ComponentContext componentContext, Map<String, Object> config) {
         super.activate(componentContext);
         DanfossBindingConfig.update(config, configurationAdmin);
-        if (servlet == null) {
-            servlet = new DanfossDiscoveryServlet(httpService);
-        }
     }
 
     @Override
     @Deactivate
     protected void deactivate(ComponentContext componentContext) {
-        if (servlet != null) {
-            servlet.dispose();
-            servlet = null;
-        }
         super.deactivate(componentContext);
     }
 
@@ -109,14 +92,5 @@ public class DanfossHandlerFactory extends BaseThingHandlerFactory {
         }
 
         return null;
-    }
-
-    @Reference(cardinality = ReferenceCardinality.MANDATORY, policy = ReferencePolicy.DYNAMIC)
-    protected void setHttpService(HttpService svc) {
-        httpService = svc;
-    }
-
-    protected void unsetHttpService(HttpService svc) {
-        httpService = null;
     }
 }

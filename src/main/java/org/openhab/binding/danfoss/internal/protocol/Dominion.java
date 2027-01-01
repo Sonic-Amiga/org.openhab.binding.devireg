@@ -4,9 +4,8 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.TimeZone;
-
-import javax.xml.bind.DatatypeConverter;
 
 public class Dominion {
 
@@ -220,7 +219,7 @@ public class Dominion {
             position(0);
             m_Buffer.get(data, 0, length);
             return String.format("%3d %5d %3d %s", getMsgClass(), getMsgCode(), length,
-                    DatatypeConverter.printHexBinary(data));
+                    HexFormat.of().withUpperCase().formatHex(data));
         }
     }
 
