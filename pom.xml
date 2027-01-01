@@ -1,30 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
     <groupId>org.openhab.addons.bundles</groupId>
     <artifactId>org.openhab.addons.reactor.bundles</artifactId>
-    <version>3.2.0</version>
+    <version>5.3.0</version>
     <!-- For standalone repo. Remove when integrating upsteam -->
-    <relativePath>../openhab-addons/bundles</relativePath>
+    <relativePath/>
   </parent>
 
   <artifactId>org.openhab.binding.danfoss</artifactId>
 
   <name>openHAB Add-ons :: Bundles :: Danfoss Binding</name>
+  <properties>
+    <!-- protobuf wants sun.misc as optional, OpenHAB doesn't export it -->
+    <bnd.importpackage>sun.misc;resolution:=optional</bnd.importpackage>
+    <!-- Standalone repo has no upstream .github/markdownlint.yaml -->
+    <markdownlint.skip>true</markdownlint.skip>
+    <basedirRoot>${project.basedir}</basedirRoot>
+  </properties>
 
   <dependencies>
+    <dependency>
+      <!-- Jakarta REST whiteboard annotations used by DanfossDiscoveryApi; provided by openHAB runtime -->
+      <groupId>org.osgi</groupId>
+      <artifactId>org.osgi.service.jakartars</artifactId>
+      <version>2.0.0</version>
+      <scope>provided</scope>
+    </dependency>
     <dependency>
       <groupId>io.github.sonic-amiga</groupId>
       <artifactId>opensdg_java</artifactId>
       <version>1.0.0</version>
     </dependency>
   </dependencies>
+
+  <repositories>
+    <!-- For standalone repo: openHAB parent POMs and artifacts. Remove when integrating upstream -->
+    <repository>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+      <id>openhab-release</id>
+      <url>https://openhab.jfrog.io/artifactory/libs-release</url>
+    </repository>
+  </repositories>
   <build>
     <plugins>
+      <plugin>
+        <!-- For standalone repo: there is no openhab-addons reactor root to locate -->
+        <groupId>org.commonjava.maven.plugins</groupId>
+        <artifactId>directory-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>directories</id>
+            <phase>none</phase>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <!-- By default transitive dependencies aren't included, but we need jnacl and protobuf
           for osdg_java's functioning -->
@@ -49,8 +85,4 @@
       </plugin>
     </plugins>
   </build>
-  <properties>
-    <!-- protobuf wants sun.misc as optional, OpenHAB doesn't export it -->
-    <bnd.importpackage>sun.misc;resolution:=optional</bnd.importpackage>
-  </properties>
 </project>

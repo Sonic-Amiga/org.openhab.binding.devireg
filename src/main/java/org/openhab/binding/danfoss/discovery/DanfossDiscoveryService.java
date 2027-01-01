@@ -9,9 +9,6 @@ import java.util.Collections;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
-import javax.ws.rs.core.Response;
-import javax.ws.rs.core.Response.Status;
-
 import org.openhab.binding.danfoss.internal.DanfossBindingConfig;
 import org.openhab.binding.danfoss.internal.DanfossBindingConstants;
 import org.openhab.binding.danfoss.internal.DeviRegConfiguration;
@@ -35,6 +32,8 @@ import io.github.sonic_amiga.opensdg.java.GridConnection;
 import io.github.sonic_amiga.opensdg.java.PairingConnection;
 import io.github.sonic_amiga.opensdg.java.PeerConnection;
 import io.github.sonic_amiga.opensdg.java.SDG;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.Status;
 
 @Component(service = DiscoveryService.class)
 public class DanfossDiscoveryService extends AbstractDiscoveryService {
